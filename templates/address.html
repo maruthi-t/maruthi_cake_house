@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery Address — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <div class="header-right">
+    <a href="{{ url_for('cart_page') }}" class="cart-btn">
+      🛒 <span class="cart-badge">{{ cart_count }}</span>
+    </a>
+  </div>
+</header>
+
+<div class="step-bar">
+  <div class="step done">1. Order ✓</div>
+  <div class="step active">2. Address</div>
+  <div class="step">3. Payment</div>
+  <div class="step">4. Done ✅</div>
+</div>
+
+<div class="form-page-wrap">
+  <a href="{{ url_for('cart_page') }}" class="back-btn-inline">&#8592; Back to Cart</a>
+  <div class="form-page-card">
+    <h2 class="form-page-title">📍 Delivery Address</h2>
+    <p class="form-page-sub">We'll deliver your fresh cake to this address</p>
+
+    <form method="POST" class="address-form">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" name="full_name" value="{{ user.name }}" placeholder="Your full name" required>
+        </div>
+        <div class="form-group">
+          <label>Phone Number <span class="req">*</span></label>
+          <input type="tel" name="phone" placeholder="10-digit mobile number" maxlength="10" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>House / Flat / Apartment <span class="req">*</span></label>
+        <input type="text" name="house" placeholder="House no., Building, Street name" required>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>City <span class="req">*</span></label>
+          <input type="text" name="city" value="Bengaluru" placeholder="City" required>
+        </div>
+        <div class="form-group">
+          <label>District <span class="req">*</span></label>
+          <input type="text" name="district" value="Bengaluru Urban" placeholder="District" required>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>State <span class="req">*</span></label>
+          <input type="text" name="state" value="Karnataka" placeholder="State" required>
+        </div>
+        <div class="form-group">
+          <label>Pincode <span class="req">*</span></label>
+          <input type="text" name="pincode" placeholder="560041" maxlength="6" required>
+        </div>
+      </div>
+
+      <div class="delivery-badge-row">
+        <span>🚚 Estimated delivery: <strong>45–60 minutes</strong></span>
+        <span>📅 Today, {{ today_date }}</span>
+      </div>
+
+      <button type="submit" class="btn-proceed">Continue to Payment →</button>
+      <a href="{{ url_for('cart_page') }}" class="btn-back-link">← Back to Cart</a>
+    </form>
+  </div>
+</div>
+
+{% include '_chatbot.html' %}
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+<video autoplay muted loop class="bg-video">
+  <source src="{{ url_for('static', filename='videos/PixVerse_V6_Image_Text_360P_i_want_add_this_im.mp4') }}" type="video/mp4">
+</video>
+<div class="video-overlay"></div>
+
+<!-- BACK BUTTON -->
+<a href="{{ url_for('index') }}" class="back-btn-fixed">&#8592; Back</a>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <span class="auth-logo-icon">🎂</span>
+      <h1>Maruthi Cake House</h1>
+      <p>Create your account</p>
+    </div>
+
+    {% if message %}
+    <div class="alert {{ 'alert-success' if message_type == 'success' else 'alert-error' }}">
+      {{ message }}
+    </div>
+    {% endif %}
+
+    <!-- STEP 1: REGISTER FORM -->
+    {% if not otp_sent %}
+    <form method="POST" id="registerForm">
+      <input type="hidden" name="action" value="send_otp">
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" name="name" placeholder="Enter your full name" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" name="email" placeholder="your@email.com" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" name="password" id="pwd1" placeholder="Min 6 characters" required>
+          <button type="button" class="eye-btn" onclick="togglePwd('pwd1', this)">👁️</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" name="confirm_password" id="pwd2" placeholder="Re-enter password" required>
+          <button type="button" class="eye-btn" onclick="togglePwd('pwd2', this)">👁️</button>
+        </div>
+      </div>
+
+      <div id="pwd-match-msg" style="font-size:12px;margin-bottom:10px;"></div>
+
+      <button type="submit" class="btn-auth" id="sendOtpBtn">
+        Send OTP to Email 📧
+      </button>
+    </form>
+
+    <!-- STEP 2: OTP VERIFICATION -->
+    {% else %}
+    <div class="otp-info">
+      <p>📧 OTP sent to <strong>{{ reg_email }}</strong></p>
+      <p style="font-size:12px;color:#aaa;margin-top:4px;">Check your inbox (and spam folder)</p>
+    </div>
+
+    <form method="POST" id="otpForm">
+      <input type="hidden" name="action" value="verify_otp">
+      <div class="form-group" style="margin-top:1.2rem;">
+        <label>Enter 6-Digit OTP</label>
+        <div class="otp-boxes" id="otpBoxes">
+          <input type="text" maxlength="1" class="otp-box" data-index="0">
+          <input type="text" maxlength="1" class="otp-box" data-index="1">
+          <input type="text" maxlength="1" class="otp-box" data-index="2">
+          <input type="text" maxlength="1" class="otp-box" data-index="3">
+          <input type="text" maxlength="1" class="otp-box" data-index="4">
+          <input type="text" maxlength="1" class="otp-box" data-index="5">
+        </div>
+        <input type="hidden" name="otp" id="otpHidden">
+      </div>
+
+      <div class="otp-timer">OTP expires in <span id="countdown">10:00</span></div>
+
+      <button type="submit" class="btn-auth" onclick="collectOtp()">
+        Verify & Create Account ✅
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:1rem;">
+      <a href="{{ url_for('register') }}" class="auth-link-small">← Use different email</a>
+    </div>
+    {% endif %}
+
+    <div class="auth-footer-links">
+      <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+      <p style="margin-top:8px;"><a href="{{ url_for('index') }}">← Back to Home</a></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Toggle password visibility
+function togglePwd(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+}
+
+// Password match indicator
+const p1 = document.getElementById('pwd1');
+const p2 = document.getElementById('pwd2');
+const msg = document.getElementById('pwd-match-msg');
+if (p2) {
+  p2.addEventListener('input', () => {
+    if (p1.value === p2.value) {
+      msg.textContent = '✅ Passwords match';
+      msg.style.color = '#27ae60';
+    } else {
+      msg.textContent = '❌ Passwords do not match';
+      msg.style.color = '#e74c3c';
+    }
+  });
+}
+
+// OTP boxes — auto-advance
+document.querySelectorAll('.otp-box').forEach((box, i, boxes) => {
+  box.addEventListener('input', () => {
+    if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
+  });
+});
+
+function collectOtp() {
+  const val = [...document.querySelectorAll('.otp-box')].map(b => b.value).join('');
+  document.getElementById('otpHidden').value = val;
+}
+
+// OTP Countdown timer
+if (otpsent) {
+let secs = 600;
+const cdEl = document.getElementById('countdown');
+const timer = setInterval(() => {
+  secs--;
+  const m = String(Math.floor(secs / 60)).padStart(2,'0');
+  const s = String(secs % 60).padStart(2,'0');
+  cdEl.textContent = `${m}:${s}`;
+  if (secs <= 0) {
+    clearInterval(timer);
+    cdEl.textContent = 'EXPIRED';
+    cdEl.style.color = '#e74c3c';
+  }
+}, 1000);
+}
+</script>
+</body>
+</html>

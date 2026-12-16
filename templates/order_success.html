@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Confirmed! — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <div class="header-right">
+    <div class="user-dropdown">
+      <button class="user-btn">👤 {{ user.name.split()[0] }} ▾</button>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('order_history') }}">📦 My Orders</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="step-bar">
+  <div class="step done">1. Order ✓</div>
+  <div class="step done">2. Address ✓</div>
+  <div class="step done">3. Payment ✓</div>
+  <div class="step active done">4. Done ✅</div>
+</div>
+
+<div class="success-page">
+
+  <!-- CONFETTI ANIMATION -->
+  <div class="confetti-wrap" id="confetti"></div>
+
+  <div class="success-card">
+    <div class="success-checkmark">✅</div>
+    <h1 class="success-title">Order Confirmed!</h1>
+    <p class="success-sub">Thank you, {{ user.name.split()[0] }}! Your delicious cake is being prepared. 🎂</p>
+
+    {% if order %}
+    <div class="success-order-box">
+      <div class="success-row"><span>Order ID</span><strong>#{{ order.id }}</strong></div>
+      <div class="success-row"><span>Payment</span><strong>{{ order.payment }}</strong></div>
+      <div class="success-row"><span>Total Amount</span><strong>₹{{ order.total }}</strong></div>
+      {% if order.address %}
+      <div class="success-row"><span>Delivering to</span><strong>{{ order.address.city }}</strong></div>
+      {% endif %}
+      <div class="success-row"><span>Estimated Delivery</span><strong>45–60 minutes 🚚</strong></div>
+    </div>
+
+    <div class="success-items">
+      {% for item in order['items'] %}
+      <div class="success-item">
+        <img src="{{ url_for('static', filename=item.image) }}" alt="">
+        <div>
+          <p>{{ item.name }}</p>
+          <p>₹{{ item.price }} × {{ item.qty }}</p>
+        </div>
+        <strong>₹{{ item.price * item.qty }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="success-delivery-track">
+      <div class="track-step done">🏪 Order Received</div>
+      <div class="track-line"></div>
+      <div class="track-step active">👨‍🍳 Baking</div>
+      <div class="track-line"></div>
+      <div class="track-step">📦 Ready</div>
+      <div class="track-line"></div>
+      <div class="track-step">🚚 On the Way</div>
+      <div class="track-line"></div>
+      <div class="track-step">🏠 Delivered</div>
+    </div>
+
+    <p class="success-email-note">📧 Confirmation email sent to <strong>{{ user.email }}</strong></p>
+
+    <a href="{{ url_for('home_page') }}" class="back-btn-inline" style="margin:1rem auto 0;">&#8592; Back to Home</a>
+    <div class="success-actions">
+      <a href="{{ url_for('order_history') }}" class="btn-order">View My Orders 📦</a>
+      <a href="{{ url_for('cakes_page') }}"   class="btn-cart-big">Order More Cakes 🎂</a>
+    </div>
+  </div>
+</div>
+
+{% include '_chatbot.html' %}
+
+<script>
+// Confetti animation
+function launchConfetti() {
+  const wrap = document.getElementById('confetti');
+  const colors = ['#d4145a','#fbb03b','#27ae60','#3498db','#9b59b6','#e74c3c'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay:${Math.random()*3}s;
+      animation-duration:${2+Math.random()*2}s;
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+    `;
+    wrap.appendChild(piece);
+  }
+  setTimeout(() => wrap.innerHTML = '', 6000);
+}
+launchConfetti();
+</script>
+</body>
+</html>

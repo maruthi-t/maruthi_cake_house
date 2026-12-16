@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice #{{ order.id }} — Maruthi Cake House</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:#f0f0f0; color:#2d2d2d; }
+
+  .page-actions {
+    background:#1a1a2e; padding:1rem 2rem; display:flex;
+    gap:1rem; align-items:center; justify-content:space-between;
+  }
+  .page-actions span { color:#fff; font-weight:700; font-size:1rem; }
+  .btn-print {
+    background:#27ae60; color:#fff; padding:0.6rem 1.4rem;
+    border:none; border-radius:8px; font-weight:700; cursor:pointer;
+    font-size:0.9rem; transition:0.2s;
+  }
+  .btn-print:hover { background:#219a52; }
+  .btn-download {
+    background:#d4145a; color:#fff; padding:0.6rem 1.4rem;
+    border:none; border-radius:8px; font-weight:700; cursor:pointer;
+    font-size:0.9rem; transition:0.2s; text-decoration:none; display:inline-block;
+  }
+  .btn-download:hover { background:#a50d45; }
+  .btn-back-inv {
+    color:rgba(255,255,255,0.8); font-size:0.88rem; font-weight:600;
+    text-decoration:none; border:2px solid rgba(255,255,255,0.3);
+    padding:0.5rem 1rem; border-radius:8px;
+  }
+
+  /* INVOICE PAPER */
+  .invoice-wrap {
+    max-width: 800px; margin: 2rem auto; padding: 0 1rem 3rem;
+  }
+  .invoice-paper {
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12); overflow: hidden;
+  }
+
+  /* HEADER */
+  .inv-header {
+    background: linear-gradient(135deg, #d4145a, #1a1a2e);
+    padding: 2rem 2.5rem; display:flex; justify-content:space-between; align-items:flex-start;
+  }
+  .inv-brand h1 { color:#fff; font-family:'Playfair Display',serif; font-size:1.8rem; }
+  .inv-brand p  { color:rgba(255,255,255,0.75); font-size:0.82rem; margin-top:4px; }
+  .inv-meta { text-align:right; }
+  .inv-meta .inv-title { color:#fbb03b; font-size:1.5rem; font-weight:800; letter-spacing:2px; }
+  .inv-meta p { color:rgba(255,255,255,0.8); font-size:0.82rem; margin-top:4px; }
+  .inv-meta strong { color:#fff; }
+
+  /* BODY */
+  .inv-body { padding: 2rem 2.5rem; }
+
+  /* BILL TO + ORDER INFO */
+  .inv-info-row { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-bottom:2rem; }
+  .inv-info-box { background:#f9f9f9; border-radius:8px; padding:1rem 1.2rem; }
+  .inv-info-box h4 {
+    font-size:0.75rem; text-transform:uppercase; letter-spacing:1px;
+    color:#999; margin-bottom:0.6rem; border-bottom:1px solid #eee; padding-bottom:0.4rem;
+  }
+  .inv-info-box p { font-size:0.88rem; line-height:1.7; color:#444; }
+  .inv-info-box strong { color:#222; }
+
+  /* TABLE */
+  .inv-table { width:100%; border-collapse:collapse; margin-bottom:1.5rem; }
+  .inv-table thead tr { background:linear-gradient(135deg,#d4145a,#1a1a2e); }
+  .inv-table thead th { color:#fff; padding:0.8rem 1rem; text-align:left; font-size:0.85rem; }
+  .inv-table thead th:last-child { text-align:right; }
+  .inv-table tbody tr { border-bottom:1px solid #f0f0f0; transition:0.2s; }
+  .inv-table tbody tr:hover { background:#fff8fb; }
+  .inv-table tbody td { padding:0.9rem 1rem; font-size:0.88rem; vertical-align:middle; }
+  .inv-table tbody td:last-child { text-align:right; font-weight:700; }
+  .inv-table tfoot td { padding:0.6rem 1rem; font-size:0.88rem; }
+  .inv-table tfoot .subtotal-row td { color:#666; border-top:1px solid #eee; }
+  .inv-table tfoot .gst-row     td { color:#e67e22; font-weight:700; }
+  .inv-table tfoot .delivery-row td { color:#27ae60; font-weight:700; }
+  .inv-table tfoot .total-row   td {
+    font-size:1.1rem; font-weight:800; color:#d4145a;
+    border-top:2px solid #d4145a; padding-top:0.8rem;
+  }
+  .inv-table tfoot td:last-child { text-align:right; }
+  .cake-img-cell { width:55px; height:55px; object-fit:cover; border-radius:8px; }
+
+  /* GST NOTE */
+  .gst-note {
+    background:#fff8e1; border:1px solid #ffe082; border-radius:8px;
+    padding:0.7rem 1rem; font-size:0.82rem; color:#7a5500; margin-bottom:1.5rem;
+  }
+
+  /* PAYMENT */
+  .inv-payment-row {
+    display:flex; justify-content:space-between; align-items:center;
+    background:#f4f4f4; border-radius:8px; padding:1rem 1.2rem; margin-bottom:1.5rem;
+  }
+  .payment-method-badge {
+    background:#d4145a; color:#fff; padding:4px 14px;
+    border-radius:20px; font-size:0.82rem; font-weight:700;
+  }
+
+  /* FOOTER */
+  .inv-footer {
+    background:#1a1a2e; padding:1.2rem 2.5rem;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .inv-footer p { color:rgba(255,255,255,0.6); font-size:0.78rem; }
+  .inv-footer strong { color:#fbb03b; }
+  .thankyou { color:#fff; font-weight:700; font-size:1rem; }
+
+  /* STAMP */
+  .paid-stamp {
+    position:absolute; top:50%; right:2.5rem; transform:translateY(-50%) rotate(-15deg);
+    border:4px solid #27ae60; color:#27ae60; padding:0.4rem 1.2rem;
+    border-radius:8px; font-size:1.5rem; font-weight:900;
+    opacity:0.25; pointer-events:none; letter-spacing:3px;
+  }
+
+  /* PRINT STYLES */
+  @media print {
+    .page-actions { display:none !important; }
+    body { background:#fff; }
+    .invoice-wrap { margin:0; padding:0; max-width:100%; }
+    .invoice-paper { box-shadow:none; border-radius:0; }
+    @page { margin:1cm; size:A4; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ACTION BAR (hidden on print) -->
+<div class="page-actions">
+  <a href="{{ url_for('order_success') }}" class="btn-back-inv">&#8592; Back</a>
+  <span>&#127874; Invoice #{{ order.id }}</span>
+  <div style="display:flex;gap:0.8rem;">
+    <button class="btn-print" onclick="window.print()">&#128424; Print Invoice</button>
+    <button class="btn-download" onclick="downloadPDF()">&#8659; Download PDF</button>
+  </div>
+</div>
+
+<div class="invoice-wrap">
+  <div class="invoice-paper" id="invoicePaper">
+
+    <!-- HEADER -->
+    <div class="inv-header">
+      <div class="inv-brand">
+        <h1>&#127874; Maruthi Cake House</h1>
+        <p>Jayanagar 7th Block, Bengaluru — 560041</p>
+        <p>&#128222; 9353217991 &nbsp;|&nbsp; &#128231; maruthipojar154@gmail.com</p>
+        <p>GSTIN: 29XXXXX1234Z5 &nbsp;|&nbsp; FSSAI: 10020012345678</p>
+      </div>
+      <div class="inv-meta">
+        <div class="inv-title">INVOICE</div>
+        <p>Invoice No: <strong>#MCH-{{ order.id }}</strong></p>
+        <p>Date: <strong>{{ now }}</strong></p>
+        <p>Order ID: <strong>#{{ order.id }}</strong></p>
+      </div>
+    </div>
+
+    <div class="inv-body">
+
+      <!-- BILL TO + ORDER INFO -->
+      <div class="inv-info-row">
+        <div class="inv-info-box">
+          <h4>Bill To</h4>
+          <p><strong>{{ user.name }}</strong></p>
+          <p>{{ user.email }}</p>
+          {% if order.address %}
+          <p>{{ order.address.house }},</p>
+          <p>{{ order.address.city }}, {{ order.address.get('district','') }}</p>
+          <p>{{ order.address.get('state','Karnataka') }} — {{ order.address.get('pincode','') }}</p>
+          <p>&#128222; {{ order.address.get('phone','') }}</p>
+          {% endif %}
+        </div>
+        <div class="inv-info-box">
+          <h4>Order Details</h4>
+          <p>Payment: <strong>{{ order.payment }}</strong></p>
+          <p>Status: <strong style="color:#27ae60;">&#9989; Confirmed</strong></p>
+          <p>Delivery: <strong>45–60 minutes</strong></p>
+          <p>GST Rate: <strong>{{ gst_rate }}%</strong></p>
+        </div>
+      </div>
+
+      <!-- ITEMS TABLE -->
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order['items'] %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <img src="{{ url_for('static', filename=item.image) }}"
+                   class="cake-img-cell" alt="{{ item.name }}">
+              &nbsp;{{ item.name }}
+            </td>
+            <td>&#8377;{{ item.price }}</td>
+            <td>{{ item.qty }}</td>
+            <td>&#8377;{{ item.price * item.qty }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="subtotal-row">
+            <td colspan="4" style="text-align:right;">Subtotal</td>
+            <td>&#8377;{{ subtotal }}</td>
+          </tr>
+          <tr class="gst-row">
+            <td colspan="4" style="text-align:right;">GST ({{ gst_rate }}%)</td>
+            <td>&#8377;{{ gst_amt }}</td>
+          </tr>
+          <tr class="delivery-row">
+            <td colspan="4" style="text-align:right;">Delivery Charge</td>
+            <td>{% if delivery == 0 %}FREE&#127881;{% else %}&#8377;{{ delivery }}{% endif %}</td>
+          </tr>
+          <tr class="total-row">
+            <td colspan="4" style="text-align:right;">GRAND TOTAL</td>
+            <td>&#8377;{{ grand }}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- GST NOTE -->
+      <div class="gst-note">
+        &#9432; GST of {{ gst_rate }}% (&#8377;{{ gst_amt }}) is included in the Grand Total as per Indian tax regulations.
+        This is a computer-generated invoice and does not require a signature.
+      </div>
+
+      <!-- PAYMENT INFO -->
+      <div class="inv-payment-row">
+        <span style="font-weight:700;">Payment Method:</span>
+        <span class="payment-method-badge">{{ order.payment }}</span>
+        <span style="font-size:0.85rem;color:#888;">Transaction Date: {{ now }}</span>
+      </div>
+
+    </div><!-- end inv-body -->
+
+    <!-- FOOTER -->
+    <div class="inv-footer">
+      <div>
+        <p>Thank you for choosing <strong>Maruthi Cake House</strong>!</p>
+        <p>For queries: 9353217991 &nbsp;|&nbsp; maruthipojar154@gmail.com</p>
+      </div>
+      <div class="thankyou">&#127874; Sweet Moments Delivered</div>
+    </div>
+
+  </div><!-- end invoice-paper -->
+</div>
+
+<script>
+async function downloadPDF() {
+  const btn = document.querySelector('.btn-download');
+  btn.textContent = '&#9203; Generating...';
+  btn.disabled = true;
+  // Use browser print-to-PDF as fallback
+  window.print();
+  btn.innerHTML = '&#8659; Download PDF';
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>

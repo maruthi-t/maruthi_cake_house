@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Details — Admin</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { background:#f0f2f5; }
+  .admin-header {
+    background:linear-gradient(135deg,#1a1a2e,#d4145a);
+    padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center;
+  }
+  .admin-header h1 { color:#fff; font-size:1.15rem; font-weight:800; }
+  .admin-header a { color:rgba(255,255,255,0.8); font-size:0.88rem; font-weight:600; text-decoration:none; border:2px solid rgba(255,255,255,0.3); padding:0.4rem 1rem; border-radius:8px; }
+
+  .detail-wrap { max-width:1100px; margin:2rem auto; padding:0 1.5rem 3rem; }
+
+  .user-profile-card {
+    background:linear-gradient(135deg,#1a1a2e,#d4145a);
+    border-radius:12px; padding:2rem; margin-bottom:2rem;
+    display:flex; align-items:center; gap:1.5rem;
+  }
+  .big-avatar {
+    width:70px; height:70px; border-radius:50%;
+    background:rgba(255,255,255,0.2); border:3px solid rgba(255,255,255,0.5);
+    display:flex; align-items:center; justify-content:center;
+    font-size:2rem; color:#fff; font-weight:800; flex-shrink:0;
+  }
+  .user-profile-info h2 { color:#fff; font-size:1.3rem; }
+  .user-profile-info p  { color:rgba(255,255,255,0.75); font-size:0.88rem; margin-top:4px; }
+
+  .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  .section-card {
+    background:#fff; border-radius:12px; overflow:hidden;
+    box-shadow:0 2px 12px rgba(0,0,0,0.07);
+  }
+  .section-card.full { grid-column:1/-1; }
+  .section-hdr {
+    background:#f8f8f8; padding:1rem 1.5rem;
+    border-bottom:1px solid #f0f0f0; font-weight:700; font-size:0.95rem; color:#1a1a2e;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .section-hdr span { color:#888; font-size:0.82rem; font-weight:400; }
+
+  .login-hist-list { max-height:350px; overflow-y:auto; }
+  .lh-row {
+    display:flex; align-items:center; gap:1rem;
+    padding:0.8rem 1.5rem; border-bottom:1px solid #f5f5f5;
+  }
+  .lh-icon { font-size:1.3rem; }
+  .lh-action { font-weight:700; font-size:0.88rem; text-transform:capitalize; }
+  .lh-time   { color:#aaa; font-size:0.8rem; }
+  .lh-badge  { margin-left:auto; padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:800; }
+  .badge-login   { background:#d4edda; color:#155724; }
+  .badge-logout  { background:#f8d7da; color:#721c24; }
+  .badge-registered { background:#cce5ff; color:#004085; }
+
+  .order-hist-list { max-height:400px; overflow-y:auto; }
+  .oh-row {
+    padding:1rem 1.5rem; border-bottom:1px solid #f5f5f5; transition:0.2s;
+  }
+  .oh-row:hover { background:#fff8fb; }
+  .oh-top { display:flex; justify-content:space-between; margin-bottom:0.4rem; }
+  .oh-id   { font-weight:800; color:#d4145a; font-size:0.9rem; }
+  .oh-date { color:#aaa; font-size:0.8rem; }
+  .oh-name { font-weight:700; color:#1a1a2e; margin-bottom:0.3rem; }
+  .oh-meta { color:#888; font-size:0.82rem; }
+  .oh-total { font-weight:800; color:#27ae60; font-size:1rem; }
+  .empty-section { padding:2rem; text-align:center; color:#aaa; font-size:0.9rem; }
+</style>
+</head>
+<body>
+
+<header class="admin-header">
+  <h1>&#127874; Admin — User Details</h1>
+  <a href="{{ url_for('admin_dashboard') }}">&#8592; Back to Dashboard</a>
+</header>
+
+<div class="detail-wrap">
+
+  <!-- USER PROFILE -->
+  <div class="user-profile-card">
+    <div class="big-avatar">{{ email[0].upper() }}</div>
+    <div class="user-profile-info">
+      <h2>{{ email }}</h2>
+      <p>&#128230; {{ orders|length }} order(s) &nbsp;|&nbsp; &#128274; {{ logins|length }} login record(s)</p>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+
+    <!-- LOGIN HISTORY -->
+    <div class="section-card">
+      <div class="section-hdr">
+        &#128274; Login History
+        <span>{{ logins|length }} record(s)</span>
+      </div>
+      <div class="login-hist-list">
+        {% for l in logins %}
+        <div class="lh-row">
+          <span class="lh-icon">
+            {% if l.action == 'login' %}&#128275;
+            {% elif l.action == 'logout' %}&#128274;
+            {% else %}&#128203;{% endif %}
+          </span>
+          <div>
+            <div class="lh-action">{{ l.action }}</div>
+            <div class="lh-time">{{ l.time }}</div>
+          </div>
+          <span class="lh-badge badge-{{ l.action }}">{{ l.action.upper() }}</span>
+        </div>
+        {% else %}
+        <div class="empty-section">No login history found.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ORDER HISTORY -->
+    <div class="section-card">
+      <div class="section-hdr">
+        &#128230; Order History
+        <span>{{ orders|length }} order(s)</span>
+      </div>
+      <div class="order-hist-list">
+        {% for o in orders %}
+        <div class="oh-row">
+          <div class="oh-top">
+            <span class="oh-id">#{{ o.id }}</span>
+            <span class="oh-date">{{ o.date }}</span>
+          </div>
+          <div class="oh-name">&#127874; {{ o.name }}</div>
+          <div class="oh-meta">
+            Qty: {{ o.qty }} &nbsp;|&nbsp;
+            Payment: {{ o.payment }} &nbsp;|&nbsp;
+            {% if o.city %}City: {{ o.city }}{% endif %}
+          </div>
+          <div class="oh-total">&#8377;{{ o.price * o.qty }}</div>
+        </div>
+        {% else %}
+        <div class="empty-section">No orders placed yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

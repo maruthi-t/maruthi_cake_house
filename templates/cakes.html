@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cakes — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+<!-- FLYING CAKE ANIMATION (Amazon-style) -->
+<div id="flyImg" class="fly-img" style="display:none;"></div>
+<div id="flyTarget" class="fly-target"></div>
+
+<!-- HEADER -->
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <nav class="main-nav">
+    <a href="{{ url_for('home_page') }}" class="nav-link">Home</a>
+    <a href="{{ url_for('cakes_page') }}" class="nav-link active">Cakes</a>
+    <a href="{{ url_for('order_history') }}" class="nav-link">My Orders</a>
+    <button onclick="openPopup('aboutBox')" class="nav-link-btn">About</button>
+    <button onclick="openPopup('contactBox')" class="nav-link-btn">Contact</button>
+  </nav>
+  <div class="header-right">
+    <div class="search-wrap">
+      <form action="{{ url_for('cakes_page') }}" method="GET">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search cakes..." class="search-input">
+        {% if category != 'all' %}
+        <input type="hidden" name="category" value="{{ category }}">
+        {% endif %}
+        <button type="submit" class="search-btn">🔍</button>
+      </form>
+    </div>
+    <a href="{{ url_for('cart_page') }}" class="cart-btn" id="cartIconEl">
+      🛒 <span class="cart-badge" id="cartCount">{{ cart_count }}</span>
+    </a>
+    <div class="user-dropdown">
+      <button class="user-btn">👤 {{ user.name.split()[0] }} ▾</button>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('order_history') }}">📦 My Orders</a>
+        <a href="{{ url_for('login_history') }}">🕐 Login History</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE TITLE -->
+<div class="page-banner">
+  <h1>Our <span class="highlight">Cake Collection</span></h1>
+  <p>Handcrafted with love · Delivered fresh</p>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <a href="{{ url_for('cakes_page') }}?category=all"      class="filter-btn {% if category=='all' %}active{% endif %}">🌟 All Cakes</a>
+  <a href="{{ url_for('cakes_page') }}?category=birthday" class="filter-btn {% if category=='birthday' %}active{% endif %}">🎂 Birthday</a>
+  <a href="{{ url_for('cakes_page') }}?category=wedding"  class="filter-btn {% if category=='wedding' %}active{% endif %}">💍 Wedding</a>
+  <a href="{{ url_for('cakes_page') }}?category=newyear"  class="filter-btn {% if category=='newyear' %}active{% endif %}">🎉 New Year</a>
+</div>
+
+{% if search %}
+<div class="search-result-info">
+  Showing results for "<strong>{{ search }}</strong>" — {{ cakes|length }} cake(s) found
+  <a href="{{ url_for('cakes_page') }}" class="clear-search">✕ Clear</a>
+</div>
+{% endif %}
+
+<!-- CAKES GRID -->
+{% if cakes %}
+<div class="cakes-grid">
+{% for cake in cakes %}
+<div class="cake-card" data-category="{{ cake.category }}" id="card-{{ cake.id }}">
+  <div class="cake-img-wrap">
+    <a href="{{ url_for('cake_detail', id=cake.id) }}">
+      <img src="{{ url_for('static', filename=cake.image) }}" alt="{{ cake.name }}" class="cake-img" id="img-{{ cake.id }}">
+    </a>
+    {% if cake.rating == 5.0 %}
+    <div class="cake-badge best">🏆 Best</div>
+    {% elif cake.rating >= 4.8 %}
+    <div class="cake-badge hot">🔥 Hot</div>
+    {% endif %}
+  </div>
+  <div class="cake-body">
+    <h3 class="cake-name">{{ cake.name }}</h3>
+    <div class="cake-meta">
+      <span class="cake-rating">⭐ {{ cake.rating }}</span>
+      <span class="cake-reviews">({{ cake.reviews }} reviews)</span>
+    </div>
+    <div class="cake-weight">⚖️ {{ cake.weight }}</div>
+    <div class="cake-price">₹ {{ cake.price }}</div>
+    <div class="cake-actions">
+      <a href="{{ url_for('direct_order', id=cake.id) }}" class="btn-order">Order Now</a>
+      <button class="btn-cart"
+       onclick="addToCartAnim('{{ cake.id }}', this)">
+        🛒 Add to Cart
+      </button>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🎂</div>
+  <h3>No cakes found</h3>
+  <p>Try a different search or category</p>
+  <a href="{{ url_for('cakes_page') }}" class="btn-order" style="display:inline-block;margin-top:1rem;">View All Cakes</a>
+</div>
+{% endif %}
+
+{% include '_popups.html' %}
+{% include '_chatbot.html' %}
+
+<script>
+function openPopup(id){document.getElementById(id).style.display='flex';}
+function closePopup(id){document.getElementById(id).style.display='none';}
+
+// AMAZON-STYLE FLYING CART ANIMATION
+function addToCartAnim(id, btn) {
+  const img = document.getElementById('img-' + id);
+  const cart = document.getElementById('cartIconEl');
+
+  if (!img || !cart) {
+    window.location.href = '/add_to_cart/' + id;
+    return;
+  }
+
+  const imgRect  = img.getBoundingClientRect();
+  const cartRect = cart.getBoundingClientRect();
+
+  // Create flying clone
+  const clone = document.createElement('img');
+  clone.src = img.src;
+  clone.style.cssText = `
+    position:fixed;
+    width:${imgRect.width}px;
+    height:${imgRect.height}px;
+    top:${imgRect.top}px;
+    left:${imgRect.left}px;
+    border-radius:12px;
+    z-index:9999;
+    transition: all 0.9s cubic-bezier(0.25,0.46,0.45,0.94);
+    pointer-events:none;
+    box-shadow:0 8px 25px rgba(0,0,0,0.3);
+  `;
+  document.body.appendChild(clone);
+
+  btn.textContent = '✅ Added!';
+  btn.disabled = true;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      clone.style.width  = '50px';
+      clone.style.height = '50px';
+      clone.style.top    = cartRect.top + 'px';
+      clone.style.left   = cartRect.left + 'px';
+      clone.style.opacity = '0.3';
+      clone.style.borderRadius = '50%';
+    });
+  });
+
+  setTimeout(() => {
+    clone.remove();
+    // Update cart badge
+    const badge = document.getElementById('cartCount');
+    if (badge) badge.textContent = parseInt(badge.textContent||'0') + 1;
+    // Cart icon pulse
+    cart.classList.add('cart-pulse');
+    setTimeout(() => cart.classList.remove('cart-pulse'), 500);
+    // Then actually add
+    fetch('/add_to_cart/' + id).then(() => {
+      btn.textContent = '🛒 Add to Cart';
+      btn.disabled = false;
+    });
+  }, 950);
+}
+</script>
+</body>
+</html>

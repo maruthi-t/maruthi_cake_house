@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+<video autoplay muted loop class="bg-video">
+  <source src="{{ url_for('static', filename='videos/PixVerse_V6_Image_Text_360P_i_want_add_this_im.mp4') }}" type="video/mp4">
+</video>
+<div class="video-overlay"></div>
+
+<!-- BACK BUTTON -->
+<a href="{{ url_for('index') }}" class="back-btn-fixed">&#8592; Back</a>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <span class="auth-logo-icon">&#127874;</span>
+      <h1>Maruthi Cake House</h1>
+      <p>Welcome back! Please login</p>
+    </div>
+
+    {% if message %}
+    <div class="alert {{ 'alert-success' if message_type == 'success' else 'alert-error' }}">
+      {{ message }}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">&#128231;</span>
+          <input type="email" name="email" placeholder="your@email.com" required autofocus>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">&#128274;</span>
+          <input type="password" name="password" id="loginPwd" placeholder="Enter your password" required>
+          <button type="button" class="eye-btn" onclick="togglePwd('loginPwd', this)">&#128065;&#65039;</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-auth">Login &#128275;</button>
+    </form>
+
+    <div class="auth-footer-links">
+      <p>New customer? <a href="{{ url_for('register') }}">Create account</a></p>
+      <p style="margin-top:8px;"><a href="{{ url_for('index') }}">&#8592; Back to Home</a></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function togglePwd(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '\uD83D\uDC41\uFE0F' : '\uD83D\uDE48';
+}
+</script>
+</body>
+</html>

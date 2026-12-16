@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ cake.name }} — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+{% include '_popups.html' %}
+
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <nav class="main-nav">
+    <a href="{{ url_for('home_page') }}" class="nav-link">Home</a>
+    <a href="{{ url_for('cakes_page') }}" class="nav-link">Cakes</a>
+    <a href="{{ url_for('order_history') }}" class="nav-link">My Orders</a>
+    <button onclick="openPopup('aboutBox')" class="nav-link-btn">About</button>
+    <button onclick="openPopup('contactBox')" class="nav-link-btn">Contact</button>
+  </nav>
+  <div class="header-right">
+    <a href="{{ url_for('cart_page') }}" class="cart-btn">
+      🛒 <span class="cart-badge">{{ cart_count }}</span>
+    </a>
+    <div class="user-dropdown">
+      <button class="user-btn">👤 {{ user.name.split()[0] }} ▾</button>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('order_history') }}">📦 My Orders</a>
+        <a href="{{ url_for('login_history') }}">🕐 Login History</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- BREADCRUMB -->
+<!-- BACK BUTTON -->
+<div class="page-back-bar">
+  <a href="{{ url_for('cakes_page', category=cake.category) }}" class="back-btn-inline">&#8592; Back to {{ cake.category|title }} Cakes</a>
+</div>
+
+<div class="breadcrumb">
+  <a href="{{ url_for('home_page') }}">Home</a> ›
+  <a href="{{ url_for('cakes_page') }}">Cakes</a> ›
+  <a href="{{ url_for('cakes_page') }}?category={{ cake.category }}">{{ cake.category|title }}</a> ›
+  <span>{{ cake.name }}</span>
+</div>
+
+<!-- PRODUCT DETAIL -->
+<div class="detail-container">
+  <div class="detail-img-section">
+    <img src="{{ url_for('static', filename=cake.image) }}" alt="{{ cake.name }}" class="detail-main-img">
+    <div class="detail-thumbs">
+      <img src="{{ url_for('static', filename=cake.image) }}" class="thumb active" onclick="changeImg(this)">
+    </div>
+  </div>
+
+  <div class="detail-info-section">
+    <div class="detail-category-tag">{{ cake.category|upper }}</div>
+    <h1 class="detail-cake-name">{{ cake.name }}</h1>
+
+    <div class="detail-rating-row">
+      <div class="stars">
+        {% for i in range(1, 6) %}
+          {% if i <= cake.rating|int %}⭐{% else %}☆{% endif %}
+        {% endfor %}
+      </div>
+      <span class="rating-val">{{ cake.rating }}</span>
+      <span class="rating-count">({{ cake.reviews }} verified reviews)</span>
+    </div>
+
+    <div class="detail-price">₹ <span id="displayPrice">{{ cake.price }}</span></div>
+    <div class="detail-weight">⚖️ Base Weight: {{ cake.weight }}</div>
+
+    <p class="detail-desc">{{ cake.description }}</p>
+
+    <!-- FEATURES -->
+    <div class="detail-features">
+      <span>✅ Fresh Baked Today</span>
+      <span>🚚 45-min Delivery</span>
+      <span>🌱 Eggless Available</span>
+      <span>🎨 Customizable</span>
+    </div>
+
+    <!-- QUANTITY SELECTOR -->
+    <div class="qty-section">
+      <label>Quantity:</label>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span id="qtyDisplay">1</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+      <span class="qty-total">Total: ₹<span id="totalPrice">{{ cake.price }}</span></span>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="detail-actions">
+      <a href="{{ url_for('direct_order', id=cake.id) }}" class="btn-order-big" id="orderBtn">
+        ⚡ Order Now
+      </a>
+      <a href="{{ url_for('add_to_cart', id=cake.id) }}" class="btn-cart-big">
+        🛒 Add to Cart
+      </a>
+    </div>
+
+    <!-- DELIVERY INFO -->
+    <div class="delivery-info">
+      <div class="dl-item">📍 <span>Delivering to Bengaluru</span></div>
+      <div class="dl-item">⏰ <span>Delivery in 45–60 minutes</span></div>
+      <div class="dl-item">💳 <span>UPI / Cash on Delivery</span></div>
+      <div class="dl-item">🔄 <span>Easy cancellation within 30 min</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEWS SECTION -->
+<div class="reviews-section">
+  <h2>Customer Reviews <span style="font-size:1rem;font-weight:400;color:#888;">({{ cake.reviews }})</span></h2>
+  <div class="reviews-grid">
+    {% set sample_reviews = [
+      ("Rahul S.", 5, "Absolutely amazing! The cake was fresh and delicious. My family loved it!"),
+      ("Priya M.", 5, "Best cake in Bengaluru! Ordered for my daughter's birthday and everyone was impressed."),
+      ("Arjun K.", 4, "Great taste and timely delivery. Will order again for sure!"),
+      ("Sneha R.", 5, "The packaging was beautiful and the cake tasted heavenly. 10/10!"),
+      ("Vikram T.", 4, "Very fresh and yummy. Good value for money. Delivery was quick."),
+      ("Ananya B.", 5, "Ordered for my anniversary. The cake was perfect! Thank you Maruthi!"),
+    ] %}
+    {% for name, stars, review in sample_reviews %}
+    <div class="review-card">
+      <div class="review-header">
+        <div class="reviewer-avatar">{{ name[0] }}</div>
+        <div>
+          <div class="reviewer-name">{{ name }}</div>
+          <div class="review-stars">{% for i in range(stars) %}⭐{% endfor %}</div>
+        </div>
+        <div class="verified-badge">✅ Verified</div>
+      </div>
+      <p class="review-text">{{ review }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- RELATED CAKES -->
+{% if related %}
+<div class="related-section">
+  <h2>You May Also Like</h2>
+  <div class="related-grid">
+    {% for rc in related %}
+    <a href="{{ url_for('cake_detail', id=rc.id) }}" class="related-card">
+      <img src="{{ url_for('static', filename=rc.image) }}" alt="{{ rc.name }}">
+      <h4>{{ rc.name }}</h4>
+      <p>₹{{ rc.price }} · ⭐{{ rc.rating }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% include '_chatbot.html' %}
+
+<script>
+function openPopup(id){document.getElementById(id).style.display='flex';}
+function closePopup(id){document.getElementById(id).style.display='none';}
+
+
+let qty = 1;
+const basePrice = Number("{{ cake.price }}");
+
+
+function changeQty(delta) {
+  qty = Math.max(1, qty + delta);
+  document.getElementById('qtyDisplay').textContent = qty;
+  document.getElementById('totalPrice').textContent = basePrice * qty;
+  document.getElementById('displayPrice').textContent = basePrice;
+  // Update order link with qty info
+  document.getElementById('orderBtn').href = `/order/{{ cake.id }}?qty=${qty}`;
+}
+
+function changeImg(el) {
+  document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelector('.detail-main-img').src = el.src;
+}
+</script>
+</body>
+</html>

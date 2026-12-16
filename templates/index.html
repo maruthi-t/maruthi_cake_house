@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maruthi Cake House — Fresh Cakes Delivered</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="landing-body">
+
+<!-- VIDEO BACKGROUND -->
+<video autoplay muted loop class="bg-video">
+  <source src="{{ url_for('static', filename='videos/PixVerse_V6_Image_Text_360P_i_want_add_this_im.mp4') }}" type="video/mp4">
+</video>
+<div class="video-overlay"></div>
+
+<!-- HEADER -->
+<header class="landing-header">
+  <div class="logo-wrap">
+    <span class="logo-icon">🎂</span>
+    <span class="logo-text">Maruthi Cake House</span>
+  </div>
+  <nav class="landing-nav">
+    <button onclick="openPopup('aboutBox')">About Us</button>
+    <button onclick="openPopup('contactBox')">Contact</button>
+    {% if user %}
+      <a href="{{ url_for('home_page') }}" class="btn-nav-filled">Go to Shop</a>
+    {% else %}
+      <a href="{{ url_for('login') }}"    class="btn-nav-outline">Login</a>
+      <a href="{{ url_for('register') }}" class="btn-nav-filled">Register</a>
+    {% endif %}
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-tag">✨ Fresh · Handcrafted · Delivered Fast</p>
+    <h1 class="hero-title">Every Slice Tells<br>A <span class="highlight">Sweet Story</span></h1>
+    <p class="hero-sub">Premium cakes baked with love and delivered to your door in 45–60 minutes.</p>
+    <div class="hero-btns">
+      {% if user %}
+        <a href="{{ url_for('home_page') }}" class="btn-hero-primary">Shop Now 🎂</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn-hero-primary">Order Now 🎂</a>
+        <a href="{{ url_for('login') }}"    class="btn-hero-secondary">I Have an Account</a>
+      {% endif %}
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span>5000+</span><p>Happy Customers</p></div>
+      <div class="stat"><span>60+</span><p>Cake Varieties</p></div>
+      <div class="stat"><span>45 min</span><p>Avg Delivery</p></div>
+      <div class="stat"><span>4.9★</span><p>Avg Rating</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOATING CAKES PREVIEW -->
+<section class="preview-section">
+  <div class="preview-container">
+    <h2 class="section-title">Our <span class="highlight">Bestsellers</span></h2>
+    <div class="preview-grid">
+      <div class="preview-card">
+        <img src="{{ url_for('static', filename='images/birthday/cake6.jpg') }}" alt="Red Velvet">
+        <div class="preview-info">
+          <h3>Red Velvet Cake</h3>
+          <p>₹650 · Birthday</p>
+          <span class="star">⭐ 4.9</span>
+        </div>
+      </div>
+      <div class="preview-card">
+        <img src="{{ url_for('static', filename='images/birthday/cake11.jpg') }}" alt="Ferrero">
+        <div class="preview-info">
+          <h3>Ferrero Rocher</h3>
+          <p>₹900 · Birthday</p>
+          <span class="star">⭐ 5.0</span>
+        </div>
+      </div>
+      <div class="preview-card">
+        <img src="{{ url_for('static', filename='images/wedding/cake25.jpg') }}" alt="Wedding">
+        <div class="preview-info">
+          <h3>Classic Tier Cake</h3>
+          <p>₹3000 · Wedding</p>
+          <span class="star">⭐ 5.0</span>
+        </div>
+      </div>
+      <div class="preview-card">
+        <img src="{{ url_for('static', filename='images/newyear/cake52.jpg') }}" alt="Love">
+        <div class="preview-info">
+          <h3>Premium Love Cake</h3>
+          <p>₹950 · New Year</p>
+          <span class="star">⭐ 5.0</span>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem;">
+      <a href="{{ url_for('register') }}" class="btn-hero-primary">View All 60+ Cakes →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES STRIP -->
+<section class="features-strip">
+  <div class="feat"><span>🎂</span><p>Fresh Daily Baked</p></div>
+  <div class="feat"><span>🚚</span><p>45-Min Delivery</p></div>
+  <div class="feat"><span>💯</span><p>100% Fresh Ingredients</p></div>
+  <div class="feat"><span>🎨</span><p>Custom Designs</p></div>
+  <div class="feat"><span>💳</span><p>UPI & COD</p></div>
+  <div class="feat"><span>🌱</span><p>Eggless Options</p></div>
+</section>
+
+<!-- POPUPS -->
+<div id="contactBox" class="popup-overlay" onclick="closePopup('contactBox')">
+  <div class="popup-box" onclick="event.stopPropagation()">
+    <button class="popup-close" onclick="closePopup('contactBox')">✕</button>
+    <h2>📞 Contact Us</h2>
+    <p>📧 maruthicakehouse@gmail.com</p>
+    <p>📱 9353217991</p>
+    <p>📍 Jayanagar 7th Block, Bengaluru — 560041</p>
+    <p>🕐 Open 8:00 AM – 10:00 PM (All Days)</p>
+  </div>
+</div>
+<div id="aboutBox" class="popup-overlay" onclick="closePopup('aboutBox')">
+  <div class="popup-box" onclick="event.stopPropagation()">
+    <button class="popup-close" onclick="closePopup('aboutBox')">✕</button>
+    <h2>🍰 About Us</h2>
+    <p>Maruthi Cake House has been crafting premium, handmade cakes in Bengaluru since 2015. We use only the finest ingredients — no preservatives, no shortcuts.</p>
+    <p style="margin-top:10px;">Every cake is baked fresh and delivered with love. Over 5000+ happy customers trust us for their sweetest moments!</p>
+  </div>
+</div>
+
+<script>
+function openPopup(id){document.getElementById(id).style.display='flex';}
+function closePopup(id){document.getElementById(id).style.display='none';}
+</script>
+</body>
+</html>

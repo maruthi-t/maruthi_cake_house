@@ -1,0 +1,72 @@
+<!-- AI CHATBOT WIDGET -->
+<div class="chatbot-bubble" id="chatBubble" onclick="toggleChat()">
+  <span>💬</span>
+  <span class="chat-label">AI Help</span>
+</div>
+
+<div class="chatbox" id="chatBox">
+  <div class="chat-header">
+    <div>
+      <div class="chat-title">🎂 Maruthi AI Assistant</div>
+      <div class="chat-sub">Ask me anything about cakes!</div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="bot-msg">
+      <div class="msg-bubble">👋 Hi! I'm your cake assistant. I can answer questions about:<br>
+      🎂 Cakes & prices · 🚚 Delivery · 💳 Payment · 📦 Orders<br><br>
+      How can I help you today?</div>
+    </div>
+  </div>
+  <div class="chat-quick">
+    <button onclick="quickAsk('What cakes do you have?')">Cake menu</button>
+    <button onclick="quickAsk('How much does delivery cost?')">Delivery</button>
+    <button onclick="quickAsk('What payment methods do you accept?')">Payment</button>
+    <button onclick="quickAsk('What is your phone number?')">Contact</button>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" id="chatInput" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()" class="chat-send">Send</button>
+  </div>
+</div>
+
+<script>
+let chatOpen = false;
+function toggleChat(){
+  chatOpen = !chatOpen;
+  document.getElementById('chatBox').style.display = chatOpen ? 'flex' : 'none';
+}
+
+function quickAsk(q){
+  document.getElementById('chatInput').value = q;
+  sendChat();
+}
+
+async function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  inp.value = '';
+
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML += `<div class="user-msg"><div class="msg-bubble">${msg}</div></div>`;
+  msgs.innerHTML += `<div class="bot-msg typing"><div class="msg-bubble">...</div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const res = await fetch('/ai_chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    document.querySelector('.typing')?.remove();
+    msgs.innerHTML += `<div class="bot-msg"><div class="msg-bubble">${data.reply.replace(/\n/g,'<br>')}</div></div>`;
+  } catch(e) {
+    document.querySelector('.typing')?.remove();
+    msgs.innerHTML += `<div class="bot-msg"><div class="msg-bubble">Sorry, connection error. Call us at 9353217991.</div></div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+</script>

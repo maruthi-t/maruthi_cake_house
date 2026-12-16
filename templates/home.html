@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="home-body">
+
+<!-- NAV -->
+<header class="main-header">
+  <div class="header-left">
+    <span class="logo-icon">🎂</span>
+    <span class="logo-text">Maruthi Cake House</span>
+  </div>
+  <nav class="main-nav">
+    <a href="{{ url_for('home_page') }}" class="nav-link active">Home</a>
+    <a href="{{ url_for('cakes_page') }}" class="nav-link">Cakes</a>
+    <a href="{{ url_for('order_history') }}" class="nav-link">My Orders</a>
+    <button onclick="openPopup('aboutBox')" class="nav-link-btn">About</button>
+    <button onclick="openPopup('contactBox')" class="nav-link-btn">Contact</button>
+  </nav>
+  <div class="header-right">
+    <div class="search-wrap">
+      <form action="{{ url_for('cakes_page') }}" method="GET">
+        <input type="text" name="search" placeholder="Search cakes..." class="search-input">
+        <button type="submit" class="search-btn">🔍</button>
+      </form>
+    </div>
+    <a href="{{ url_for('cart_page') }}" class="cart-btn">
+      🛒 <span class="cart-badge">{{ cart_count }}</span>
+    </a>
+    <div class="user-dropdown">
+      <button class="user-btn">👤 {{ user.name.split()[0] }} ▾</button>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('order_history') }}">📦 My Orders</a>
+        <a href="{{ url_for('login_history') }}">🕐 Login History</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="home-hero">
+  <div class="home-hero-bg">
+    <img src="{{ url_for('static', filename='images/home.jpg') }}" alt="Cakes" class="home-hero-img">
+    <div class="home-hero-overlay"></div>
+  </div>
+  <div class="home-hero-content">
+    <p class="hero-tag animate-in">✨ Welcome back, {{ user.name.split()[0] }}!</p>
+    <h1 class="hero-title animate-in">Your Sweet Moments<br>Start <span class="highlight">Here</span></h1>
+    <p class="hero-sub animate-in">Handcrafted with love. Delivered fresh in 45 minutes.</p>
+    <div class="hero-btns animate-in">
+      <a href="{{ url_for('cakes_page') }}" class="btn-shop-now">
+        Shop Now 🎂
+      </a>
+      <a href="{{ url_for('cakes_page') }}?category=birthday" class="btn-category-quick">🎂 Birthday</a>
+      <a href="{{ url_for('cakes_page') }}?category=wedding"  class="btn-category-quick">💍 Wedding</a>
+      <a href="{{ url_for('cakes_page') }}?category=newyear"  class="btn-category-quick">💕 New Year</a>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY CARDS -->
+<section class="category-section">
+  <h2 class="section-title">Browse by <span class="highlight">Category</span></h2>
+  <div class="category-grid">
+    <a href="{{ url_for('cakes_page') }}?category=birthday" class="cat-card cat-birthday">
+      <div class="cat-icon">🎂</div>
+      <h3>Birthday Cakes</h3>
+      <p>20 varieties · From ₹430</p>
+    </a>
+    <a href="{{ url_for('cakes_page') }}?category=wedding" class="cat-card cat-wedding">
+      <div class="cat-icon">💍</div>
+      <h3>Wedding Cakes</h3>
+      <p>20 varieties · From ₹2300</p>
+    </a>
+    <a href="{{ url_for('cakes_page') }}?category=newyear" class="cat-card cat-newyear">
+      <div class="cat-icon">💕</div>
+      <h3>New Year Cakes</h3>
+      <p>20 varieties · From ₹700</p>
+    </a>
+    <a href="{{ url_for('cakes_page') }}" class="cat-card cat-all">
+      <div class="cat-icon">🌟</div>
+      <h3>All Cakes</h3>
+      <p>60+ varieties · All occasions</p>
+    </a>
+  </div>
+</section>
+
+<!-- BESTSELLERS -->
+<section class="bestseller-section">
+  <h2 class="section-title">⭐ Customer <span class="highlight">Favourites</span></h2>
+  <div class="bestseller-grid">
+    <div class="bs-card">
+      <img src="{{ url_for('static', filename='images/birthday/cake11.jpg') }}" alt="">
+      <div class="bs-badge">⭐ 5.0</div>
+      <div class="bs-info">
+        <h4>Ferrero Rocher Cake</h4>
+        <p>₹900 · Birthday</p>
+        <a href="{{ url_for('cake_detail', id=11) }}" class="btn-mini">Order Now</a>
+      </div>
+    </div>
+    <div class="bs-card">
+      <img src="{{ url_for('static', filename='images/birthday/cake6.jpg') }}" alt="">
+      <div class="bs-badge">⭐ 4.9</div>
+      <div class="bs-info">
+        <h4>Red Velvet Cake</h4>
+        <p>₹650 · Birthday</p>
+        <a href="{{ url_for('cake_detail', id=6) }}" class="btn-mini">Order Now</a>
+      </div>
+    </div>
+    <div class="bs-card">
+      <img src="{{ url_for('static', filename='images/wedding/cake25.jpg') }}" alt="">
+      <div class="bs-badge">⭐ 5.0</div>
+      <div class="bs-info">
+        <h4>Classic Tier Cake</h4>
+        <p>₹3000 · Wedding</p>
+        <a href="{{ url_for('cake_detail', id=25) }}" class="btn-mini">Order Now</a>
+      </div>
+    </div>
+    <div class="bs-card">
+      <img src="{{ url_for('static', filename='images/newyear/cake60.jpg') }}" alt="">
+      <div class="bs-badge">⭐ 5.0</div>
+      <div class="bs-info">
+        <h4>Forever Love Cake</h4>
+        <p>₹1000 · New Year</p>
+        <a href="{{ url_for('cake_detail', id=60) }}" class="btn-mini">Order Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="why-section">
+  <h2 class="section-title">Why <span class="highlight">Maruthi</span> Cake House?</h2>
+  <div class="why-grid">
+    <div class="why-card"><span>🎂</span><h4>Fresh Daily</h4><p>Baked every morning with premium ingredients</p></div>
+    <div class="why-card"><span>🚚</span><h4>Fast Delivery</h4><p>Delivered in 45–60 minutes across Bengaluru</p></div>
+    <div class="why-card"><span>💯</span><h4>100% Quality</h4><p>No preservatives. Pure fresh cream and real fruits</p></div>
+    <div class="why-card"><span>🎨</span><h4>Custom Orders</h4><p>Personalized cakes for your special occasions</p></div>
+    <div class="why-card"><span>⭐</span><h4>Top Rated</h4><p>4.9★ average from 5000+ happy customers</p></div>
+    <div class="why-card"><span>🌱</span><h4>Eggless</h4><p>All cakes available in eggless option</p></div>
+  </div>
+</section>
+
+<!-- POPUPS -->
+{% include '_popups.html' %}
+
+<!-- AI CHATBOT -->
+{% include '_chatbot.html' %}
+
+<script>
+function openPopup(id){document.getElementById(id).style.display='flex';}
+function closePopup(id){document.getElementById(id).style.display='none';}
+</script>
+</body>
+</html>

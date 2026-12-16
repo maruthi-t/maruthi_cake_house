@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <div class="header-right">
+    <a href="{{ url_for('cart_page') }}" class="cart-btn">
+      🛒 <span class="cart-badge">{{ cart_count }}</span>
+    </a>
+  </div>
+</header>
+
+<div class="step-bar">
+  <div class="step done">1. Order ✓</div>
+  <div class="step done">2. Address ✓</div>
+  <div class="step active">3. Payment</div>
+  <div class="step">4. Done ✅</div>
+</div>
+
+<div class="payment-page-wrap">
+
+  <!-- ORDER SUMMARY SIDEBAR -->
+  <div class="payment-summary">
+    <h3>Order Summary</h3>
+    {% for item in items %}
+    <div class="pay-item-row">
+      <img src="{{ url_for('static', filename=item.image) }}" class="pay-item-img">
+      <div>
+        <p>{{ item.name }}</p>
+        <p class="pay-item-sub">₹{{ item.price }} × {{ item.qty }}</p>
+      </div>
+      <strong>₹{{ item.price * item.qty }}</strong>
+    </div>
+    {% endfor %}
+    <div class="pay-summary-divider"></div>
+    <div class="pay-row"><span>Subtotal</span><span>₹{{ total }}</span></div>
+    <div class="pay-row text-green"><span>Delivery</span><span>{% if total >= 1000 %}FREE{% else %}₹40{% endif %}</span></div>
+    <div class="pay-row pay-total"><span>Total</span><span>₹{{ total + (0 if total >= 1000 else 40) }}</span></div>
+
+    <div class="pay-address-box">
+      <p><strong>📍 Delivering to:</strong></p>
+      <p>{{ address.name }}</p>
+      <p>{{ address.house }},</p>
+      <p>{{ address.city }}, {{ address.district }}</p>
+      <p>{{ address.state }} – {{ address.pincode }}</p>
+      <p>📱 {{ address.phone }}</p>
+    </div>
+  </div>
+
+  <!-- PAYMENT METHOD -->
+  <div class="payment-methods">
+    <a href="{{ url_for('address') }}" class="back-btn-inline">&#8592; Back to Address</a>
+    <h2 class="payment-title">💳 Select Payment Method</h2>
+
+    <form method="POST" action="{{ url_for('place_order') }}" id="payForm">
+
+      <!-- UPI SECTION -->
+      <div class="pay-section">
+        <h4>📱 UPI Payment</h4>
+        <div class="upi-options">
+          <label class="pay-method-card {% if not selected_method %}selected{% endif %}">
+            <input type="radio" name="method" value="GPay" required>
+            <img src="{{ url_for('static', filename='images/gpay.png') }}" alt="GPay">
+            <span>Google Pay</span>
+          </label>
+          <label class="pay-method-card">
+            <input type="radio" name="method" value="PhonePe">
+            <img src="{{ url_for('static', filename='images/phonepe.png') }}" alt="PhonePe">
+            <span>PhonePe</span>
+          </label>
+          <label class="pay-method-card">
+            <input type="radio" name="method" value="Paytm">
+            <img src="{{ url_for('static', filename='images/paytm.png') }}" alt="Paytm">
+            <span>Paytm</span>
+          </label>
+        </div>
+
+        <!-- QR CODE DISPLAY (shown on UPI select) -->
+        <div class="qr-section" id="qrSection">
+          <p class="qr-label">Scan to Pay ₹{{ total + (0 if total >= 1000 else 40) }}</p>
+          <img src="{{ url_for('static', filename='images/my_qr.png') }}" alt="QR Code" class="qr-img">
+          <p class="qr-note">After payment, click "Place Order" below</p>
+        </div>
+      </div>
+
+      <!-- COD SECTION -->
+      <div class="pay-section">
+        <h4>💵 Cash on Delivery</h4>
+        <label class="pay-method-card pay-cod-card">
+          <input type="radio" name="method" value="Cash on Delivery">
+          <span class="cod-icon">💵</span>
+          <div>
+            <span>Cash on Delivery</span>
+            <p style="font-size:12px;color:#888;margin:0;">Pay when your cake arrives</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="pay-final-row">
+        <div class="pay-final-amount">
+          Amount to Pay: <strong>₹{{ total + (0 if total >= 1000 else 40) }}</strong>
+        </div>
+        <button type="submit" class="btn-place-order">
+          🎂 Place Order
+        </button>
+      </div>
+
+      <a href="{{ url_for('address') }}" class="btn-back-link">← Change Address</a>
+    </form>
+  </div>
+
+</div>
+
+{% include '_chatbot.html' %}
+
+<script>
+// Show/hide QR based on selection
+document.querySelectorAll('input[name="method"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const upiMethods = ['GPay','PhonePe','Paytm'];
+    const qr = document.getElementById('qrSection');
+    if (upiMethods.includes(radio.value)) {
+      qr.style.display = 'block';
+    } else {
+      qr.style.display = 'none';
+    }
+  });
+});
+
+// Highlight selected card
+document.querySelectorAll('.pay-method-card input').forEach(inp => {
+  inp.addEventListener('change', () => {
+    document.querySelectorAll('.pay-method-card').forEach(c => c.classList.remove('selected'));
+    inp.closest('.pay-method-card').classList.add('selected');
+  });
+});
+
+// Place order animation
+document.getElementById('payForm').addEventListener('submit', function(e) {
+  const btn = this.querySelector('.btn-place-order');
+  btn.textContent = '⏳ Processing...';
+  btn.disabled = true;
+});
+</script>
+</body>
+</html>

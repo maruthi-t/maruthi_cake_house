@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <div class="header-right">
+    <a href="{{ url_for('cart_page') }}" class="cart-btn">
+      🛒 <span class="cart-badge">{{ cart_count }}</span>
+    </a>
+    <div class="user-dropdown">
+      <button class="user-btn">👤 {{ user.name.split()[0] }} ▾</button>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('order_history') }}">📦 My Orders</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="step-bar">
+  <div class="step active">1. Review Order</div>
+  <div class="step">2. Address</div>
+  <div class="step">3. Payment</div>
+  <div class="step">4. Done ✅</div>
+</div>
+
+<div class="order-page-container">
+  <a href="{{ url_for('cakes_page') }}" class="back-btn-inline">&#8592; Back to Cakes</a>
+
+  <h2 class="order-page-title">Review Your Order</h2>
+
+  <div class="order-detail-card">
+    <img src="{{ url_for('static', filename=order.image) }}" alt="{{ order.name }}" class="order-cake-img">
+    <div class="order-cake-info">
+      <h2>{{ order.name }}</h2>
+      <p class="order-price">₹ {{ order.price }} per piece</p>
+    </div>
+  </div>
+
+  <form method="POST" class="order-form">
+    <div class="qty-selector-card">
+      <h3>Select Quantity</h3>
+      <div class="qty-row">
+        <button type="button" class="qty-big-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-big-display" id="qtyDisplay">{{ order.qty }}</div>
+        <button type="button" class="qty-big-btn" onclick="changeQty(1)">+</button>
+      </div>
+      <input type="hidden" name="qty" id="qtyInput" value="{{ order.qty }}">
+      <div class="qty-total-display">
+        Total: ₹ <span id="totalShow">{{ order.price * order.qty }}</span>
+      </div>
+    </div>
+
+    <div class="order-summary-box">
+      <div class="summary-row"><span>Item Price</span><span>₹{{ order.price }}</span></div>
+      <div class="summary-row"><span>Quantity</span><span id="summaryQty">{{ order.qty }}</span></div>
+      <div class="summary-row"><span>Delivery</span><span class="text-green">FREE</span></div>
+      <div class="summary-row total-row"><span>Grand Total</span><span>₹<span id="summaryTotal">{{ order.price * order.qty }}</span></span></div>
+    </div>
+
+    <button type="submit" class="btn-proceed">Proceed to Address →</button>
+    <a href="{{ url_for('cakes_page') }}" class="btn-back-link">← Continue Shopping</a>
+  </form>
+</div>
+
+{% include '_chatbot.html' %}
+
+<script>
+/* ─── FIX: Pass individual values via data attributes, not tojson ─── */
+const orderCard  = document.getElementById('orderMeta');
+let   qty        = parseInt(orderCard.dataset.qty,  10);
+const price      = parseInt(orderCard.dataset.price, 10);
+const cakeName   = orderCard.dataset.name;
+
+function changeQty(d) {
+  qty = Math.max(1, qty + d);
+  document.getElementById('qtyDisplay').textContent  = qty;
+  document.getElementById('qtyInput').value           = qty;
+  document.getElementById('totalShow').textContent    = price * qty;
+  document.getElementById('summaryQty').textContent   = qty;
+  document.getElementById('summaryTotal').textContent = price * qty;
+}
+</script>
+</body>
+</html>

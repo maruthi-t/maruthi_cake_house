@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  body { background:#f0f2f5; }
+
+  /* ADMIN HEADER */
+  .admin-header {
+    background:linear-gradient(135deg,#1a1a2e,#d4145a);
+    padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center;
+    box-shadow:0 2px 15px rgba(0,0,0,0.2); position:sticky; top:0; z-index:100;
+  }
+  .admin-header-left { display:flex; align-items:center; gap:0.8rem; }
+  .admin-header-left h1 { color:#fff; font-size:1.2rem; font-weight:800; }
+  .admin-badge-hdr {
+    background:rgba(255,255,255,0.2); color:#fbb03b;
+    padding:3px 12px; border-radius:20px; font-size:0.75rem; font-weight:800;
+  }
+  .admin-header-right { display:flex; gap:1rem; align-items:center; }
+  .admin-email-badge { color:rgba(255,255,255,0.75); font-size:0.85rem; }
+  .btn-admin-logout {
+    background:rgba(255,255,255,0.15); color:#fff;
+    padding:0.4rem 1rem; border-radius:8px; font-size:0.85rem;
+    font-weight:700; text-decoration:none; transition:0.2s;
+  }
+  .btn-admin-logout:hover { background:rgba(255,255,255,0.25); }
+
+  /* STATS CARDS */
+  .admin-wrap { max-width:1300px; margin:0 auto; padding:2rem; }
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.2rem; margin-bottom:2rem; }
+  .stat-card {
+    background:#fff; border-radius:12px; padding:1.5rem;
+    box-shadow:0 2px 12px rgba(0,0,0,0.07); text-align:center;
+    border-top:4px solid var(--clr,#d4145a); transition:0.3s;
+  }
+  .stat-card:hover { transform:translateY(-4px); box-shadow:0 8px 25px rgba(0,0,0,0.12); }
+  .stat-icon { font-size:2.2rem; margin-bottom:0.5rem; }
+  .stat-num  { font-size:2rem; font-weight:900; color:var(--clr,#d4145a); }
+  .stat-lbl  { color:#888; font-size:0.85rem; margin-top:0.3rem; }
+
+  /* SEARCH */
+  .admin-search-bar {
+    display:flex; gap:1rem; align-items:center; margin-bottom:1.5rem;
+  }
+  .admin-search-bar input {
+    flex:1; padding:0.7rem 1rem; border:2px solid #e0e0e0;
+    border-radius:8px; font-size:0.9rem; font-family:inherit; outline:none;
+  }
+  .admin-search-bar input:focus { border-color:#d4145a; }
+
+  /* TABLE */
+  .admin-table-card {
+    background:#fff; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,0.07);
+    overflow:hidden; margin-bottom:2rem;
+  }
+  .admin-table-hdr {
+    padding:1.2rem 1.5rem; display:flex; justify-content:space-between;
+    align-items:center; border-bottom:1px solid #f0f0f0;
+  }
+  .admin-table-hdr h2 { font-size:1.1rem; color:#1a1a2e; }
+  .admin-table-hdr span { color:#888; font-size:0.85rem; }
+  table.atbl { width:100%; border-collapse:collapse; }
+  table.atbl thead { background:#f8f8f8; }
+  table.atbl thead th {
+    padding:0.75rem 1rem; text-align:left; font-size:0.8rem;
+    text-transform:uppercase; letter-spacing:0.5px; color:#888; font-weight:700;
+  }
+  table.atbl tbody tr { border-bottom:1px solid #f5f5f5; transition:0.2s; }
+  table.atbl tbody tr:hover { background:#fff8fb; }
+  table.atbl tbody td { padding:0.85rem 1rem; font-size:0.88rem; color:#444; }
+  .user-avatar-sm {
+    width:36px; height:36px; border-radius:50%;
+    background:linear-gradient(135deg,#d4145a,#fbb03b);
+    color:#fff; font-weight:800; font-size:0.9rem;
+    display:inline-flex; align-items:center; justify-content:center;
+    margin-right:0.6rem; vertical-align:middle;
+  }
+  .btn-view-user {
+    background:#d4145a; color:#fff; padding:4px 14px;
+    border-radius:20px; font-size:0.78rem; font-weight:700;
+    text-decoration:none; transition:0.2s; display:inline-block;
+  }
+  .btn-view-user:hover { background:#a50d45; }
+</style>
+</head>
+<body>
+
+<header class="admin-header">
+  <div class="admin-header-left">
+    <span style="font-size:1.5rem;">&#127874;</span>
+    <h1>Maruthi Cake House</h1>
+    <span class="admin-badge-hdr">ADMIN</span>
+  </div>
+  <div class="admin-header-right">
+    <span class="admin-email-badge">&#128737;&#65039; {{ admin_email }}</span>
+    <a href="{{ url_for('admin_logout') }}" class="btn-admin-logout">&#128682; Logout</a>
+  </div>
+</header>
+
+<div class="admin-wrap">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card" style="--clr:#d4145a;">
+      <div class="stat-icon">&#128100;</div>
+      <div class="stat-num">{{ users|length }}</div>
+      <div class="stat-lbl">Total Users</div>
+    </div>
+    <div class="stat-card" style="--clr:#27ae60;">
+      <div class="stat-icon">&#128230;</div>
+      <div class="stat-num">{{ total_orders }}</div>
+      <div class="stat-lbl">Total Orders</div>
+    </div>
+    <div class="stat-card" style="--clr:#f39c12;">
+      <div class="stat-icon">&#128176;</div>
+      <div class="stat-num">&#8377;{{ total_revenue }}</div>
+      <div class="stat-lbl">Total Revenue</div>
+    </div>
+    <div class="stat-card" style="--clr:#3498db;">
+      <div class="stat-icon">&#127874;</div>
+      <div class="stat-num">60+</div>
+      <div class="stat-lbl">Cake Varieties</div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="admin-search-bar">
+    <input type="text" id="userSearch" placeholder="&#128269; Search users by name or email..."
+           oninput="filterUsers()">
+  </div>
+
+  <!-- USERS TABLE -->
+  <div class="admin-table-card">
+    <div class="admin-table-hdr">
+      <h2>&#128100; Registered Users</h2>
+      <span id="userCount">{{ users|length }} users</span>
+    </div>
+    <table class="atbl" id="usersTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>User</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="user-row">
+          <td>{{ loop.index }}</td>
+          <td>
+            <span class="user-avatar-sm">{{ u.name[0].upper() }}</span>
+            {{ u.name }}
+          </td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.joined }}</td>
+          <td>
+            <a href="{{ url_for('admin_user_detail', email=u.email) }}"
+               class="btn-view-user">&#128269; View Details</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;padding:2rem;color:#aaa;">No users yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- end admin-wrap -->
+
+<script>
+function filterUsers() {
+  const q = document.getElementById('userSearch').value.toLowerCase();
+  const rows = document.querySelectorAll('.user-row');
+  let visible = 0;
+  rows.forEach(row => {
+    const txt = row.textContent.toLowerCase();
+    const show = txt.includes(q);
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('userCount').textContent = visible + ' user' + (visible!==1?'s':'');
+}
+</script>
+</body>
+</html>

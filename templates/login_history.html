@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login History — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <div class="header-right">
+    <div class="user-dropdown">
+      <button class="user-btn">👤 {{ user.name.split()[0] }} ▾</button>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('order_history') }}">📦 My Orders</a>
+        <a href="{{ url_for('login_history') }}">🕐 Login History</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page-banner" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">
+  <h1>🕐 Login <span class="highlight">History</span></h1>
+  <p>Account activity for {{ user.email }}</p>
+</div>
+
+<div class="orders-page-wrap">
+  <a href="{{ url_for('home_page') }}" class="back-btn-inline">&#8592; Back to Home</a>
+  {% if history %}
+  <div class="orders-list">
+    {% for h in history %}
+    <div class="login-hist-card">
+      <span class="login-hist-icon">
+        {% if h.action == 'login' %}🔓
+        {% elif h.action == 'logout' %}🔒
+        {% else %}📝{% endif %}
+      </span>
+      <div class="login-hist-info">
+        <strong>{{ h.action|title }}</strong>
+        <p>{{ h.time }}</p>
+      </div>
+      <span class="login-hist-badge
+        {% if h.action == 'login' %}badge-login
+        {% elif h.action == 'logout' %}badge-logout
+        {% else %}badge-reg{% endif %}">
+        {{ h.action|upper }}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state" style="margin:3rem auto;">
+    <div class="empty-icon">🕐</div>
+    <h3>No login history found</h3>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

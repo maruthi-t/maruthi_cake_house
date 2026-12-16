@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .admin-login-wrap {
+    width: 100%;
+    max-width: 420px;
+    padding: 1rem;
+  }
+
+  .admin-card {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  /* TOP BANNER */
+  .admin-banner {
+    background: linear-gradient(135deg, #d4145a, #1a1a2e);
+    padding: 2rem;
+    text-align: center;
+  }
+  .admin-banner .shield { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+  .admin-banner h1 { color: #fff; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.3rem; }
+  .admin-banner p  { color: rgba(255,255,255,0.7); font-size: 0.82rem; }
+  .admin-only-badge {
+    display: inline-block;
+    background: #fbb03b;
+    color: #1a1a2e;
+    padding: 3px 14px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+  }
+
+  /* FORM BODY */
+  .admin-body { padding: 1.8rem; }
+
+
+
+  /* FORM FIELDS */
+  .admin-form-group { margin-bottom: 1.1rem; }
+  .admin-form-group label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #333;
+    margin-bottom: 0.4rem;
+  }
+  .admin-input-wrap { position: relative; display: flex; align-items: center; }
+  .admin-input-icon {
+    position: absolute;
+    left: 12px;
+    font-size: 16px;
+    pointer-events: none;
+  }
+  .admin-input-wrap input {
+    width: 100%;
+    padding: 0.75rem 2.8rem 0.75rem 2.4rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.3s;
+    background: #fafafa;
+  }
+  .admin-input-wrap input:focus {
+    outline: none;
+    border-color: #d4145a;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(212,20,90,0.1);
+  }
+  .admin-eye-btn {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #999;
+  }
+
+  /* ERROR */
+  .admin-error {
+    background: #fdecea;
+    border: 1.5px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: #721c24;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* SUBMIT BUTTON */
+  .btn-admin-submit {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, #d4145a, #a50d45);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+  }
+  .btn-admin-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212,20,90,0.4);
+  }
+
+  /* FOOTER LINKS */
+  .admin-footer-links {
+    text-align: center;
+    margin-top: 1.2rem;
+    font-size: 0.83rem;
+    color: #999;
+  }
+  .admin-footer-links a { color: #d4145a; font-weight: 700; text-decoration: none; }
+  .admin-footer-links a:hover { text-decoration: underline; }
+
+  /* BACK LINK */
+  .admin-back-link {
+    display: block;
+    text-align: center;
+    margin-top: 1.5rem;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .admin-back-link:hover { color: rgba(255,255,255,0.9); }
+</style>
+</head>
+<body>
+
+<div class="admin-login-wrap">
+  <div class="admin-card">
+
+    <!-- TOP BANNER -->
+    <div class="admin-banner">
+      <span class="shield">&#128737;&#65039;</span>
+      <h1>Admin Control Panel</h1>
+      <p>Maruthi Cake House</p>
+      <span class="admin-only-badge">&#128274; Restricted Access</span>
+    </div>
+
+    <div class="admin-body">
+
+
+
+      <!-- ERROR MESSAGE -->
+      {% if message %}
+      <div class="admin-error">
+        &#10060; {{ message }}
+        &nbsp;— Check email &amp; password above.
+      </div>
+      {% endif %}
+
+      <!-- LOGIN FORM -->
+      <form method="POST">
+        <div class="admin-form-group">
+          <label>Admin Email</label>
+          <div class="admin-input-wrap">
+            <span class="admin-input-icon">&#128231;</span>
+            <input type="email" name="email"
+                   placeholder="Enter admin email"
+                   required autofocus>
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <label>Admin Password</label>
+          <div class="admin-input-wrap">
+            <span class="admin-input-icon">&#128274;</span>
+            <input type="password" name="password" id="adminPwd"
+                   placeholder="Enter admin password" required>
+            <button type="button" class="admin-eye-btn"
+                    onclick="togglePwd()">&#128065;&#65039;</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-admin-submit">
+          &#128737;&#65039; Login to Admin Panel
+        </button>
+      </form>
+
+      <div class="admin-footer-links">
+        <p>Not admin? <a href="{{ url_for('login') }}">Customer Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <a href="{{ url_for('index') }}" class="admin-back-link">
+    &#8592; Back to Maruthi Cake House
+  </a>
+</div>
+
+<script>
+function togglePwd() {
+  var inp = document.getElementById('adminPwd');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

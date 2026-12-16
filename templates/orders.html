@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — Maruthi Cake House</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="inner-body">
+
+<header class="main-header">
+  <div class="header-left">
+    <a href="{{ url_for('home_page') }}" class="logo-link">
+      <span class="logo-icon">🎂</span>
+      <span class="logo-text">Maruthi Cake House</span>
+    </a>
+  </div>
+  <nav class="main-nav">
+    <a href="{{ url_for('home_page') }}" class="nav-link">Home</a>
+    <a href="{{ url_for('cakes_page') }}" class="nav-link">Cakes</a>
+    <a href="{{ url_for('order_history') }}" class="nav-link active">My Orders</a>
+  </nav>
+  <div class="header-right">
+    <a href="{{ url_for('cart_page') }}" class="cart-btn">
+      🛒 <span class="cart-badge">{{ cart_count }}</span>
+    </a>
+    <div class="user-dropdown">
+      <button class="user-btn">👤 {{ user.name.split()[0] }} ▾</button>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('order_history') }}">📦 My Orders</a>
+        <a href="{{ url_for('login_history') }}">🕐 Login History</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page-banner" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">
+  <h1>📦 My <span class="highlight">Orders</span></h1>
+  <p>All orders for {{ user.email }}</p>
+</div>
+
+<div class="orders-page-wrap">
+  <a href="{{ url_for('home_page') }}" class="back-btn-inline">&#8592; Back to Home</a>
+
+  {% if orders %}
+  <div class="orders-count-bar">
+    <span>{{ orders|length }} order(s) found</span>
+    <a href="{{ url_for('cakes_page') }}" class="btn-mini">+ Order More</a>
+  </div>
+
+  <div class="orders-list">
+    {% for order in orders %}
+    <div class="order-history-card">
+      <div class="order-hist-header">
+        <div>
+          <span class="order-hist-id">Order #{{ order.id }}</span>
+          <span class="order-hist-date">{{ order.date }}</span>
+        </div>
+        <span class="order-status-badge status-confirmed">✅ Confirmed</span>
+      </div>
+
+      <div class="order-hist-body">
+        <div class="order-hist-item">
+          <div class="order-hist-info">
+            <h4>🎂 {{ order.name }}</h4>
+            <p>Quantity: {{ order.qty }}</p>
+            <p>Payment: {{ order.payment }}</p>
+            {% if order.city %}<p>📍 {{ order.city }}</p>{% endif %}
+          </div>
+          <div class="order-hist-price">
+            <p class="order-hist-total">₹{{ order.price * order.qty }}</p>
+            <p class="order-hist-per">₹{{ order.price }} × {{ order.qty }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- TOTAL SPENT -->
+  <div class="orders-summary-footer">
+    <div class="orders-total-box">
+      <span>Total Orders: <strong>{{ orders|length }}</strong></span>
+      <span>Total Spent: <strong>₹{{ orders | sum(attribute='price') }}</strong></span>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-state" style="margin:3rem auto;">
+    <div class="empty-icon">📦</div>
+    <h3>No orders yet!</h3>
+    <p>You haven't placed any orders yet. Start shopping!</p>
+    <a href="{{ url_for('cakes_page') }}" class="btn-order" style="display:inline-block;margin-top:1rem;">Browse Cakes 🎂</a>
+  </div>
+  {% endif %}
+
+</div>
+
+{% include '_chatbot.html' %}
+</body>
+</html>
