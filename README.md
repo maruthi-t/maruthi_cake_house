@@ -158,7 +158,7 @@ Admin panel: **http://localhost:5000/admin/login**
 
 - 🔗 [LinkedIn](https://www.linkedin.com/in/maruthi-t-663784427)
 - 🐙 [GitHub](https://github.com/maruthi-t)
-- 📧 maruthipojar154@gmail.com
+- 📧 maruthit154@gmail.com
 
 ---
 
